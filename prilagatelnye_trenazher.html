@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сила прилагательных — онлайн-тренажёр</title>
+<style>
+  :root{
+    --ink:#22223b;
+    --muted:#5c5c7a;
+    --card:#ffffff;
+    --yellow:#ffd166;
+    --orange:#ff9f43;
+    --pink:#ff6b9d;
+    --purple:#7c5cff;
+    --blue:#4cc9f0;
+    --green:#2ec4b6;
+    --red:#ef476f;
+    --shadow:0 14px 35px rgba(34,34,59,.14);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 10% 10%, #ffe8a3 0 12%, transparent 13%),
+      radial-gradient(circle at 92% 14%, #b8f2ff 0 10%, transparent 11%),
+      radial-gradient(circle at 85% 88%, #ffc2d9 0 12%, transparent 13%),
+      linear-gradient(135deg,#fff9ec 0%,#eef7ff 48%,#fff0f7 100%);
+    overflow-x:hidden;
+  }
+  body::before, body::after{
+    content:"";
+    position:fixed;
+    width:260px;height:260px;border-radius:50%;
+    filter:blur(55px);opacity:.35;z-index:-1;
+    animation:float 9s ease-in-out infinite alternate;
+  }
+  body::before{background:#ffd166;left:-80px;top:30%}
+  body::after{background:#7c5cff;right:-90px;bottom:8%;animation-delay:-3s}
+  @keyframes float{to{transform:translateY(-28px) scale(1.08)}}
+
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px clamp(14px,4vw,40px);
+    background:rgba(255,255,255,.82);
+    backdrop-filter:blur(14px);
+    border-bottom:3px solid rgba(124,92,255,.16);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:clamp(17px,2.4vw,24px)}
+  .brand span{font-size:1.25em}
+  .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .score-pill{
+    display:flex;align-items:center;gap:6px;
+    background:linear-gradient(135deg,#fff1b8,#ffd166);
+    border:2px solid #f4b942;border-radius:999px;
+    padding:7px 13px;font-weight:900;font-size:14px;
+    box-shadow:0 4px 0 #e0a52e;
+  }
+  .icon-btn{
+    border:none;cursor:pointer;border-radius:50%;
+    width:42px;height:42px;font-size:19px;
+    background:#fff;box-shadow:0 4px 0 #d9d9e8;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d9d9e8}
+
+  main{max-width:1060px;margin:0 auto;padding:clamp(18px,4vw,42px) clamp(14px,4vw,30px) 60px}
+  .hero{
+    position:relative;text-align:center;padding:clamp(24px,5vw,48px) 18px;
+    background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(255,255,255,.65));
+    border:3px solid #fff;border-radius:32px;box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:auto -40px -60px auto;width:200px;height:200px;
+    background:radial-gradient(circle,#ffd166 0 35%,transparent 36%);
+    opacity:.35;
+  }
+  .hero-emoji{font-size:clamp(48px,9vw,76px);line-height:1;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-9px) rotate(-4deg)}}
+  h1{font-size:clamp(28px,5vw,48px);margin:8px 0 10px;letter-spacing:-.5px}
+  .hero p{max-width:690px;margin:0 auto 22px;color:var(--muted);font-size:clamp(15px,2.2vw,18px);line-height:1.55}
+
+  .btn{
+    border:none;cursor:pointer;font-family:inherit;font-weight:900;
+    border-radius:16px;padding:14px 24px;font-size:16px;
+    transition:transform .15s, box-shadow .15s, filter .15s;
+  }
+  .btn:hover{filter:brightness(1.04)}
+  .btn:active{transform:translateY(4px)}
+  .btn.primary{
+    color:#fff;background:linear-gradient(135deg,#7c5cff,#ff6b9d);
+    box-shadow:0 6px 0 #5638c9;
+  }
+  .btn.primary:active{box-shadow:0 2px 0 #5638c9}
+  .btn.secondary{
+    color:var(--ink);background:#fff;border:2px solid #e4e4f2;
+    box-shadow:0 5px 0 #dcdcec;
+  }
+  .btn.secondary:active{box-shadow:0 1px 0 #dcdcec}
+  .btn.small{padding:10px 16px;font-size:14px;border-radius:13px}
+
+  .task-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:16px;margin:24px 0;
+  }
+  .task-card{
+    position:relative;text-align:left;cursor:pointer;
+    border:3px solid #fff;border-radius:24px;padding:18px 18px 16px;
+    background:#fff;box-shadow:var(--shadow);
+    transition:transform .18s, box-shadow .18s;
+    overflow:hidden;
+  }
+  .task-card:hover{transform:translateY(-5px);box-shadow:0 20px 40px rgba(34,34,59,.18)}
+  .task-card:active{transform:translateY(0)}
+  .task-card .tape{
+    position:absolute;right:-32px;top:14px;transform:rotate(35deg);
+    background:rgba(255,255,255,.45);padding:5px 38px;font-size:11px;font-weight:900;
+  }
+  .task-icon{font-size:34px;display:block;margin-bottom:8px}
+  .task-card h3{margin:0 0 5px;font-size:18px}
+  .task-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.4}
+  .task-meta{display:flex;align-items:center;justify-content:space-between;margin-top:13px;font-size:12px;font-weight:900;color:#6b6b8a}
+  .stars{letter-spacing:1px;color:#f4b942}
+
+  .rule-card{
+    background:linear-gradient(135deg,#fff7d6,#fff);
+    border:3px dashed #ffd166;border-radius:24px;padding:18px 20px;
+    box-shadow:0 8px 20px rgba(244,185,66,.15);
+    line-height:1.55;font-size:15px;
+  }
+  .rule-card h3{margin:0 0 8px;font-size:18px}
+  .rule-card b{color:#7c5cff}
+  .endings{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{background:#fff;border:2px solid #ececff;border-radius:999px;padding:5px 11px;font-weight:900;font-size:13px}
+
+  .game-shell{
+    background:rgba(255,255,255,.9);border:3px solid #fff;border-radius:28px;
+    box-shadow:var(--shadow);padding:clamp(16px,3.5vw,28px);
+  }
+  .game-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .game-title{display:flex;gap:12px;align-items:center}
+  .game-title .big{font-size:34px}
+  .game-title h2{margin:0;font-size:clamp(19px,3vw,25px)}
+  .game-title p{margin:3px 0 0;color:var(--muted);font-size:13px}
+  .counter{
+    background:#f4f1ff;border:2px solid #e4dcff;border-radius:14px;
+    padding:8px 12px;font-weight:900;font-size:13px;white-space:nowrap;
+  }
+  .progress{
+    height:14px;background:#ececf7;border-radius:999px;overflow:hidden;margin:8px 0 20px;
+    border:2px solid #fff;box-shadow:inset 0 2px 6px rgba(34,34,59,.08);
+  }
+  .progress > div{
+    height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#4cc9f0,#7c5cff,#ff6b9d);
+    transition:width .35s ease;
+  }
+  .question-card{
+    background:#fff;border:2px solid #ececf7;border-radius:22px;
+    padding:clamp(16px,3vw,26px);box-shadow:0 8px 22px rgba(34,34,59,.07);
+  }
+  .question-label{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#7c5cff;margin-bottom:10px}
+  .sentence{font-size:clamp(20px,3.3vw,29px);line-height:1.55;margin:0 0 18px;font-weight:700}
+  .highlight{
+    background:linear-gradient(180deg,transparent 55%,#ffe08a 55%);
+    border-radius:6px;padding:0 4px;
+  }
+  .wrong-word{
+    color:#fff;background:var(--red);border-radius:8px;padding:1px 7px;
+    text-decoration:line-through;text-decoration-thickness:2px;
+  }
+  .blank{
+    display:inline-block;min-width:86px;border-bottom:4px solid #7c5cff;
+    margin:0 3px;transform:translateY(3px);
+  }
+  .answer-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .text-input{
+    flex:1;min-width:190px;font-family:inherit;font-size:20px;font-weight:800;
+    padding:13px 16px;border:3px solid #dcd8ff;border-radius:15px;outline:none;
+    background:#fbfaff;color:var(--ink);transition:border-color .15s, box-shadow .15s;
+  }
+  .text-input:focus{border-color:#7c5cff;box-shadow:0 0 0 5px rgba(124,92,255,.14)}
+  .text-input:disabled{opacity:.65}
+  .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .option{
+    cursor:pointer;text-align:left;font-family:inherit;font-weight:800;font-size:16px;
+    padding:13px 15px;border-radius:15px;border:3px solid #e7e7f4;background:#fff;color:var(--ink);
+    transition:transform .12s, border-color .12s, background .12s;
+  }
+  .option:hover{transform:translateY(-2px);border-color:#c9c0ff}
+  .option.selected{border-color:#7c5cff;background:#f2eeff;box-shadow:0 0 0 4px rgba(124,92,255,.12)}
+  .option.correct{border-color:#2ec4b6;background:#e8fffb}
+  .option.wrong{border-color:#ef476f;background:#fff0f4}
+  .option:disabled{cursor:default;opacity:.95}
+
+  .feedback{
+    margin-top:16px;border-radius:16px;padding:13px 15px;font-weight:800;
+    display:none;line-height:1.45;
+  }
+  .feedback.show{display:block;animation:pop .25s ease}
+  .feedback.ok{background:#e8fffb;border:2px solid #9ce8df;color:#087f72}
+  .feedback.bad{background:#fff0f4;border:2px solid #ffb3c6;color:#b3123d}
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+  .feedback .correct-answer{display:block;margin-top:4px;font-weight:900}
+
+  .bottom-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .hint-btn{border:none;background:transparent;color:#7c5cff;font-family:inherit;font-weight:900;cursor:pointer;font-size:14px;padding:8px 2px}
+  .hint-btn:hover{text-decoration:underline}
+
+  .result-card{text-align:center;padding:clamp(20px,5vw,40px)}
+  .result-emoji{font-size:clamp(55px,10vw,84px);line-height:1;animation:bob 2s infinite}
+  .result-card h2{font-size:clamp(24px,4vw,36px);margin:10px 0 4px}
+  .result-card p{color:var(--muted);margin:0 0 14px;font-size:16px}
+  .big-stars{font-size:clamp(28px,6vw,44px);letter-spacing:6px;color:#f4b942;margin:8px 0 16px}
+  .result-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .mini-stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+  .mini-stat{background:#f7f5ff;border:2px solid #e8e2ff;border-radius:14px;padding:9px 14px;font-weight:900;font-size:14px}
+
+  .confetti{
+    position:fixed;top:-20px;width:11px;height:18px;z-index:100;pointer-events:none;
+    animation:fall 1.8s linear forwards;
+  }
+  @keyframes fall{
+    to{transform:translateY(105vh) rotate(720deg);opacity:.2}
+  }
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+
+  @media (max-width:560px){
+    .topbar{align-items:flex-start}
+    .brand{font-size:16px}
+    .score-pill{font-size:12px;padding:6px 10px}
+    .icon-btn{width:38px;height:38px}
+    .sentence{font-size:20px}
+    .option{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span>🦸</span> Сила прилагательных</div>
+  <div class="top-actions">
+    <div class="score-pill">⭐ <span id="scoreDisplay">0</span> очков</div>
+    <button class="icon-btn" id="soundBtn" title="Включить/выключить звук" aria-label="Звук">🔊</button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<script>
+const tasks = [
+  {
+    id: 1,
+    icon: "🧭",
+    title: "Определи падеж",
+    subtitle: "15 прилагательных в косвенных падежах",
+    color: "linear-gradient(135deg,#ff6b6b,#ff9f43)",
+    type: "case",
+    rule: "Косвенные падежи: родительный, дательный, винительный, творительный, предложный. Задай вопрос от существительного к прилагательному.",
+    questions: [
+      {sentence:"Около высокого дома", adjective:"высокого", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Родительный", explanation:"Около (чего?) высокого дома — родительный падеж."},
+      {sentence:"Из далёкого края", adjective:"далёкого", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Родительный", explanation:"Из (чего?) далёкого края — родительный падеж."},
+      {sentence:"Без верного друга", adjective:"верного", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Родительный", explanation:"Без (кого?) верного друга — родительный падеж."},
+      {sentence:"К высокому дому", adjective:"высокому", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Дательный", explanation:"К (чему?) высокому дому — дательный падеж."},
+      {sentence:"По узкому мосту", adjective:"узкому", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Дательный", explanation:"По (чему?) узкому мосту — дательный падеж."},
+      {sentence:"К синему горизонту", adjective:"синему", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Дательный", explanation:"К (чему?) синему горизонту — дательный падеж."},
+      {sentence:"Вижу высокого гостя", adjective:"высокого", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Винительный", explanation:"Вижу (кого?) высокого гостя — винительный падеж, одушевлённое существительное."},
+      {sentence:"Читаю интересный рассказ", adjective:"интересный", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Винительный", explanation:"Читаю (что?) интересный рассказ — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Встретил старого друга", adjective:"старого", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Винительный", explanation:"Встретил (кого?) старого друга — винительный падеж, одушевлённое существительное."},
+      {sentence:"С высоким домом", adjective:"высоким", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Творительный", explanation:"С (чем?) высоким домом — творительный падеж."},
+      {sentence:"За синим лесом", adjective:"синим", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Творительный", explanation:"За (чем?) синим лесом — творительный падеж."},
+      {sentence:"Перед добрым человеком", adjective:"добрым", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Творительный", explanation:"Перед (кем?) добрым человеком — творительный падеж."},
+      {sentence:"О высоком доме", adjective:"высоком", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Предложный", explanation:"О (чём?) высоком доме — предложный падеж."},
+      {sentence:"О синем коне", adjective:"синем", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Предложный", explanation:"О (ком?) синем коне — предложный падеж."},
+      {sentence:"На добром коне", adjective:"добром", options:["Родительный","Дательный","Винительный","Творительный","Предложный"], answer:"Предложный", explanation:"На (ком?) добром коне — предложный падеж."}
+    ]
+  },
+  {
+    id: 2,
+    icon: "✏️",
+    title: "Впиши окончание",
+    subtitle: "15 слов с пропущенной буквой",
+    color: "linear-gradient(135deg,#4cc9f0,#4361ee)",
+    type: "ending",
+    rule: "Мужской род, единственное число. Именительный: -ый/-ий/-ой. Винительный: неодушевлённое — -ый/-ий/-ой, одушевлённое — -ого/-его.",
+    questions: [
+      {sentence:"На столе лежит нов___ учебник.", answer:"ый", explanation:"Какой? новый — именительный падеж, неодушевлённое существительное."},
+      {sentence:"Я вижу нов___ учебник.", answer:"ый", explanation:"Вижу (что?) новый учебник — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Мы встретили стар___ друга.", answer:"ого", explanation:"Встретили (кого?) старого друга — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это был стар___ друг.", answer:"ый", explanation:"Был (какой?) старый друг — именительный падеж."},
+      {sentence:"В классе сидит внимательн___ ученик.", answer:"ый", explanation:"Сидит (какой?) внимательный ученик — именительный падеж."},
+      {sentence:"Учитель хвалит внимательн___ ученика.", answer:"ого", explanation:"Хвалит (кого?) внимательного ученика — винительный падеж, одушевлённое существительное."},
+      {sentence:"Я читаю интересн___ рассказ.", answer:"ый", explanation:"Читаю (что?) интересный рассказ — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Это интересн___ рассказ.", answer:"ый", explanation:"Это (какой?) интересный рассказ — именительный падеж."},
+      {sentence:"На улице дует холодн___ ветер.", answer:"ый", explanation:"Дует (какой?) холодный ветер — именительный падеж."},
+      {sentence:"Я чувствую холодн___ ветер.", answer:"ый", explanation:"Чувствую (что?) холодный ветер — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Мы увидели больш___ медведя.", answer:"ого", explanation:"Увидели (кого?) большого медведя — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это больш___ медведь.", answer:"ой", explanation:"Это (какой?) большой медведь — именительный падеж, окончание под ударением."},
+      {sentence:"Он купил син___ шарф.", answer:"ий", explanation:"Купил (что?) синий шарф — винительный падеж, неодушевлённое существительное."},
+      {sentence:"У него син___ шарф.", answer:"ий", explanation:"У него (какой?) синий шарф — именительный падеж."},
+      {sentence:"Я знаю этого добр___ человека.", answer:"ого", explanation:"Знаю (кого?) доброго человека — винительный падеж, одушевлённое существительное."}
+    ]
+  },
+  {
+    id: 3,
+    icon: "🎯",
+    title: "Выбери форму",
+    subtitle: "15 пар «правильно / неправильно»",
+    color: "linear-gradient(135deg,#ff6b9d,#c44dff)",
+    type: "choice",
+    rule: "Смотри, одушевлённое существительное или нет. Если предмет неживой, в винительном падеже окончание как в именительном.",
+    questions: [
+      {sentence:"Это ___ дом.", options:["красивый","красивого"], answer:"красивый", explanation:"Дом (какой?) красивый — именительный падеж."},
+      {sentence:"Я вижу ___ дом.", options:["красивый","красивого"], answer:"красивый", explanation:"Вижу (что?) красивый дом — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Мы встретили ___ человека.", options:["красивый","красивого"], answer:"красивого", explanation:"Встретили (кого?) красивого человека — винительный падеж, одушевлённое существительное."},
+      {sentence:"Сегодня ___ день.", options:["тёплый","тёплого"], answer:"тёплый", explanation:"День (какой?) тёплый — именительный падеж."},
+      {sentence:"Я помню ___ день.", options:["тёплый","тёплого"], answer:"тёплый", explanation:"Помню (что?) тёплый день — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Она заметила ___ соседа.", options:["добрый","доброго"], answer:"доброго", explanation:"Заметила (кого?) доброго соседа — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это ___ сосед.", options:["добрый","доброго"], answer:"добрый", explanation:"Сосед (какой?) добрый — именительный падеж."},
+      {sentence:"У нас есть ___ компьютер.", options:["новый","нового"], answer:"новый", explanation:"Компьютер (какой?) новый — именительный падеж."},
+      {sentence:"Я включил ___ компьютер.", options:["новый","нового"], answer:"новый", explanation:"Включил (что?) новый компьютер — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Мы ждали ___ учителя.", options:["новый","нового"], answer:"нового", explanation:"Ждали (кого?) нового учителя — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это ___ учитель.", options:["новый","нового"], answer:"новый", explanation:"Учитель (какой?) новый — именительный падеж."},
+      {sentence:"Он купил ___ шарф.", options:["синий","синего"], answer:"синий", explanation:"Купил (что?) синий шарф — винительный падеж, неодушевлённое существительное."},
+      {sentence:"На нём ___ шарф.", options:["синий","синего"], answer:"синий", explanation:"Шарф (какой?) синий — именительный падеж."},
+      {sentence:"Я увидел ___ попугая.", options:["синий","синего"], answer:"синего", explanation:"Увидел (кого?) синего попугая — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это ___ попугай.", options:["синий","синего"], answer:"синий", explanation:"Попугай (какой?) синий — именительный падеж."}
+    ]
+  },
+  {
+    id: 4,
+    icon: "🧩",
+    title: "Вставь прилагательное",
+    subtitle: "15 слов в нужной форме",
+    color: "linear-gradient(135deg,#2ec4b6,#00b4d8)",
+    type: "type",
+    rule: "Поставь прилагательное в нужную форму. Проверь: предмет живой или неживой? От этого зависит винительный падеж.",
+    questions: [
+      {sentence:"Это (новый) дом.", answer:"новый", explanation:"Дом (какой?) новый — именительный падеж."},
+      {sentence:"Я вижу (новый) дом.", answer:"новый", explanation:"Вижу (что?) новый дом — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Мы встретили (новый) ученика.", answer:"нового", explanation:"Встретили (кого?) нового ученика — винительный падеж, одушевлённое существительное."},
+      {sentence:"На улице (тёплый) день.", answer:"тёплый", explanation:"День (какой?) тёплый — именительный падеж."},
+      {sentence:"Я люблю (тёплый) день.", answer:"тёплый", explanation:"Люблю (что?) тёплый день — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Она знает (добрый) соседа.", answer:"доброго", explanation:"Знает (кого?) доброго соседа — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это (добрый) сосед.", answer:"добрый", explanation:"Сосед (какой?) добрый — именительный падеж."},
+      {sentence:"У меня есть (синий) шарф.", answer:"синий", explanation:"Шарф (какой?) синий — именительный падеж."},
+      {sentence:"Я надел (синий) шарф.", answer:"синий", explanation:"Надел (что?) синий шарф — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Мы ждали (старший) брата.", answer:"старшего", explanation:"Ждали (кого?) старшего брата — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это (старший) брат.", answer:"старший", explanation:"Брат (какой?) старший — именительный падеж."},
+      {sentence:"Он купил (большой) мяч.", answer:"большой", explanation:"Купил (что?) большой мяч — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Я увидел (большой) мяч.", answer:"большой", explanation:"Увидел (что?) большой мяч — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Мы заметили (большой) медведя.", answer:"большого", explanation:"Заметили (кого?) большого медведя — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это (большой) медведь.", answer:"большой", explanation:"Медведь (какой?) большой — именительный падеж."}
+    ]
+  },
+  {
+    id: 5,
+    icon: "🔎",
+    title: "Именительный или винительный?",
+    subtitle: "15 предложений на определение падежа",
+    color: "linear-gradient(135deg,#f77f00,#fcbf49)",
+    type: "case2",
+    rule: "Именительный: кто? что? — предмет действует. Винительный: кого? что? — предмет является объектом действия.",
+    questions: [
+      {sentence:"На столе лежит новый учебник.", adjective:"новый", options:["Именительный","Винительный"], answer:"Именительный", explanation:"Учебник лежит — он действует? Нет, но это подлежащее: (что?) новый учебник. Именительный падеж."},
+      {sentence:"Я вижу новый учебник.", adjective:"новый", options:["Именительный","Винительный"], answer:"Винительный", explanation:"Вижу (что?) новый учебник — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Мы встретили нового ученика.", adjective:"нового", options:["Именительный","Винительный"], answer:"Винительный", explanation:"Встретили (кого?) нового ученика — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это новый ученик.", adjective:"новый", options:["Именительный","Винительный"], answer:"Именительный", explanation:"Это (кто?) новый ученик — именительный падеж."},
+      {sentence:"В комнате стоит большой шкаф.", adjective:"большой", options:["Именительный","Винительный"], answer:"Именительный", explanation:"Шкаф стоит — (что?) большой шкаф. Именительный падеж."},
+      {sentence:"Я открыл большой шкаф.", adjective:"большой", options:["Именительный","Винительный"], answer:"Винительный", explanation:"Открыл (что?) большой шкаф — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Она погладила большого кота.", adjective:"большого", options:["Именительный","Винительный"], answer:"Винительный", explanation:"Погладила (кого?) большого кота — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это большой кот.", adjective:"большой", options:["Именительный","Винительный"], answer:"Именительный", explanation:"Это (кто?) большой кот — именительный падеж."},
+      {sentence:"На небе светит яркий месяц.", adjective:"яркий", options:["Именительный","Винительный"], answer:"Именительный", explanation:"Месяц светит — (что?) яркий месяц. Именительный падеж."},
+      {sentence:"Я вижу яркий месяц.", adjective:"яркий", options:["Именительный","Винительный"], answer:"Винительный", explanation:"Вижу (что?) яркий месяц — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Мы заметили маленького котёнка.", adjective:"маленького", options:["Именительный","Винительный"], answer:"Винительный", explanation:"Заметили (кого?) маленького котёнка — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это маленький котёнок.", adjective:"маленький", options:["Именительный","Винительный"], answer:"Именительный", explanation:"Это (кто?) маленький котёнок — именительный падеж."},
+      {sentence:"В парке растёт высокий дуб.", adjective:"высокий", options:["Именительный","Винительный"], answer:"Именительный", explanation:"Дуб растёт — (что?) высокий дуб. Именительный падеж."},
+      {sentence:"Я сфотографировал высокий дуб.", adjective:"высокий", options:["Именительный","Винительный"], answer:"Винительный", explanation:"Сфотографировал (что?) высокий дуб — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Он поблагодарил старого друга.", adjective:"старого", options:["Именительный","Винительный"], answer:"Винительный", explanation:"Поблагодарил (кого?) старого друга — винительный падеж, одушевлённое существительное."}
+    ]
+  },
+  {
+    id: 6,
+    icon: "🕵️",
+    title: "Найди и исправь ошибку",
+    subtitle: "15 предложений с ловушками",
+    color: "linear-gradient(135deg,#ef476f,#ff9f43)",
+    type: "correct",
+    rule: "Найди прилагательное с неправильным окончанием и впиши правильную форму целиком.",
+    questions: [
+      {sentence:"Это красивого дом.", wrong:"красивого", answer:"красивый", explanation:"Дом (какой?) красивый — именительный падеж."},
+      {sentence:"Я вижу красивого дом.", wrong:"красивого", answer:"красивый", explanation:"Вижу (что?) красивый дом — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Мы встретили красивый человека.", wrong:"красивый", answer:"красивого", explanation:"Встретили (кого?) красивого человека — винительный падеж, одушевлённое существительное."},
+      {sentence:"На улице тёплого день.", wrong:"тёплого", answer:"тёплый", explanation:"День (какой?) тёплый — именительный падеж."},
+      {sentence:"Я люблю тёплого день.", wrong:"тёплого", answer:"тёплый", explanation:"Люблю (что?) тёплый день — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Она знает добрый соседа.", wrong:"добрый", answer:"доброго", explanation:"Знает (кого?) доброго соседа — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это доброго сосед.", wrong:"доброго", answer:"добрый", explanation:"Сосед (какой?) добрый — именительный падеж."},
+      {sentence:"У меня есть синего шарф.", wrong:"синего", answer:"синий", explanation:"Шарф (какой?) синий — именительный падеж."},
+      {sentence:"Я надел синего шарф.", wrong:"синего", answer:"синий", explanation:"Надел (что?) синий шарф — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Мы ждали старший брата.", wrong:"старший", answer:"старшего", explanation:"Ждали (кого?) старшего брата — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это старшего брат.", wrong:"старшего", answer:"старший", explanation:"Брат (какой?) старший — именительный падеж."},
+      {sentence:"Он купил большого мяч.", wrong:"большого", answer:"большой", explanation:"Купил (что?) большой мяч — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Я увидел большого мяч.", wrong:"большого", answer:"большой", explanation:"Увидел (что?) большой мяч — винительный падеж, неодушевлённое существительное."},
+      {sentence:"Мы заметили большой медведя.", wrong:"большой", answer:"большого", explanation:"Заметили (кого?) большого медведя — винительный падеж, одушевлённое существительное."},
+      {sentence:"Это большого медведь.", wrong:"большого", answer:"большой", explanation:"Медведь (какой?) большой — именительный падеж."}
+    ]
+  }
+];
+
+const app = document.getElementById('app');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const soundBtn = document.getElementById('soundBtn');
+
+let currentTask = 0;
+let currentQuestion = 0;
+let taskCorrect = 0;
+let score = 0;
+let answered = false;
+let selectedOption = null;
+let soundOn = true;
+let audioCtx = null;
+let inTask = false;
+
+function normalize(value){
+  return String(value || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[–—]/g, '-')
+    .replace(/^[\s-]+|[\s-]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function updateScore(){
+  scoreDisplay.textContent = score;
+}
+
+function initAudio(){
+  if(!audioCtx){
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(Ctx) audioCtx = new Ctx();
+  }
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function tone(freq, duration, type='sine', volume=0.08, delay=0){
+  if(!soundOn) return;
+  initAudio();
+  if(!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  const start = audioCtx.currentTime + delay;
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(start);
+  osc.stop(start + duration + 0.02);
+}
+
+function playCorrect(){
+  tone(660, 0.12, 'sine', 0.09, 0);
+  tone(880, 0.16, 'sine', 0.09, 0.11);
+}
+
+function playWrong(){
+  tone(220, 0.18, 'sawtooth', 0.06, 0);
+  tone(170, 0.24, 'sawtooth', 0.05, 0.17);
+}
+
+function playTaskComplete(){
+  [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'triangle', 0.08, i * 0.12));
+}
+
+function playFinal(){
+  [523, 659, 784, 1047, 1319, 1047, 1319].forEach((f, i) => tone(f, 0.22, 'triangle', 0.08, i * 0.14));
+}
+
+function confetti(){
+  const colors = ['#ffd166','#ff6b9d','#7c5cff','#4cc9f0','#2ec4b6','#ff9f43'];
+  for(let i=0;i<34;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDelay = Math.random() * 0.35 + 's';
+    el.style.transform = 'rotate(' + Math.random() * 180 + 'deg)';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2400);
+  }
+}
+
+function starsFor(correct){
+  if(correct >= 15) return '★★★';
+  if(correct >= 12) return '★★☆';
+  if(correct >= 9) return '★☆☆';
+  return '☆☆☆';
+}
+
+function renderHome(){
+  inTask = false;
+  const cards = tasks.map((task, index) => `
+    <button class="task-card" onclick="startTask(${index})" style="border-top:8px solid transparent;background:linear-gradient(#fff,#fff) padding-box, ${task.color} border-box;">
+      <span class="tape" style="background:${task.color};color:#fff;">${index + 1}</span>
+      <span class="task-icon">${task.icon}</span>
+      <h3>${task.title}</h3>
+      <p>${task.subtitle}</p>
+      <div class="task-meta"><span>15 пунктов</span><span class="stars">☆☆☆</span></div>
+    </button>
+  `).join('');
+
+  app.innerHTML = `
+    <section class="hero">
+      <div class="hero-emoji">🦸‍♂️</div>
+      <h1>Сила прилагательных</h1>
+      <p>Онлайн-тренажёр на окончания имён прилагательных мужского рода в именительном и винительном падежах. 6 заданий, в каждом — 15 пунктов.</p>
+      <button class="btn primary" onclick="startTask(0, true)">🚀 Начать тренировку</button>
+    </section>
+
+    <section class="task-grid">${cards}</section>
+
+    <section class="rule-card">
+      <h3>📘 Шпаргалка</h3>
+      <p><b>Мужской род, единственное число.</b> Именительный падеж: какой? — <b>-ый</b>, <b>-ий</b>, <b>-ой</b> (под ударением).</p>
+      <p>Винительный падеж: неодушевлённое существительное — окончание как в именительном; одушевлённое — <b>-ого</b>, <b>-его</b>.</p>
+      <div class="endings">
+        <span class="chip">новый дом</span>
+        <span class="chip">вижу новый дом</span>
+        <span class="chip">вижу нового друга</span>
+        <span class="chip">синий шарф</span>
+        <span class="chip">синего попугая</span>
+      </div>
+    </section>
+  `;
+}
+
+function startTask(index, reset=false){
+  if(reset) score = 0;
+  currentTask = index;
+  currentQuestion = 0;
+  taskCorrect = 0;
+  answered = false;
+  selectedOption = null;
+  inTask = true;
+  updateScore();
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const task = tasks[currentTask];
+  const q = task.questions[currentQuestion];
+  const progress = Math.round((currentQuestion / task.questions.length) * 100);
+
+  let body = '';
+  let controls = '';
+
+  if(task.type === 'case' || task.type === 'choice' || task.type === 'case2'){
+    const options = q.options.map((opt, i) => `
+      <button class="option" data-index="${i}" onclick="selectOption(${i})">${opt}</button>
+    `).join('');
+    body = `
+      <p class="sentence">${formatSentence(q, task.type)}</p>
+      <div class="options" id="options">${options}</div>
+    `;
+    controls = `<button class="btn primary" id="checkBtn" onclick="checkAnswer()" disabled>Проверить</button>`;
+  } else if(task.type === 'ending'){
+    body = `
+      <p class="sentence">${formatSentence(q, task.type)}</p>
+      <div class="answer-row">
+        <input class="text-input" id="answerInput" autocomplete="off" spellcheck="false" maxlength="12" placeholder="Впиши окончание">
+      </div>
+    `;
+    controls = `<button class="btn primary" id="checkBtn" onclick="checkAnswer()">Проверить</button>`;
+  } else if(task.type === 'type'){
+    body = `
+      <p class="sentence">${formatSentence(q, task.type)}</p>
+      <div class="answer-row">
+        <input class="text-input" id="answerInput" autocomplete="off" spellcheck="false" placeholder="Впиши прилагательное">
+      </div>
+    `;
+    controls = `<button class="btn primary" id="checkBtn" onclick="checkAnswer()">Проверить</button>`;
+  } else if(task.type === 'correct'){
+    body = `
+      <p class="sentence">${formatSentence(q, task.type)}</p>
+      <div class="answer-row">
+        <input class="text-input" id="answerInput" autocomplete="off" spellcheck="false" placeholder="Впиши правильное слово">
+      </div>
+    `;
+    controls = `<button class="btn primary" id="checkBtn" onclick="checkAnswer()">Проверить</button>`;
+  }
+
+  app.innerHTML = `
+    <section class="game-shell">
+      <div class="game-head">
+        <div class="game-title">
+          <span class="big">${task.icon}</span>
+          <div>
+            <h2>${task.title}</h2>
+            <p>Задание ${currentTask + 1} из 6 · ${task.subtitle}</p>
+          </div>
+        </div>
+        <div class="counter">Вопрос ${currentQuestion + 1} / ${task.questions.length}</div>
+      </div>
+      <div class="progress"><div style="width:${progress}%"></div></div>
+      <div class="question-card" id="questionCard">
+        <div class="question-label">${task.type === 'case' ? 'Определи падеж' : task.type === 'ending' ? 'Впиши окончание' : task.type === 'choice' ? 'Выбери правильную форму' : task.type === 'type' ? 'Поставь в нужную форму' : task.type === 'case2' ? 'Определи падеж' : 'Исправь ошибку'}</div>
+        ${body}
+        <div class="feedback" id="feedback"></div>
+        <div class="bottom-row">
+          <button class="hint-btn" onclick="showRule()">💡 Подсказка</button>
+          <div id="controls">${controls}</div>
+        </div>
+      </div>
+    </section>
+  `;
+
+  const input = document.getElementById('answerInput');
+  if(input){
+    input.focus();
+    input.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter') checkAnswer();
+    });
+  }
+}
+
+function formatSentence(q, type){
+  let text = q.sentence;
+  if(type === 'case' || type === 'case2'){
+    text = text.replace(q.adjective, `<span class="highlight">${q.adjective}</span>`);
+  }
+  if(type === 'correct'){
+    text = text.replace(q.wrong, `<span class="wrong-word">${q.wrong}</span>`);
+  }
+  if(type === 'ending'){
+    text = text.replace('___', '<span class="blank"></span>');
+  }
+  if(type === 'choice' || type === 'type'){
+    text = text.replace('___', '<span class="blank"></span>');
+  }
+  return text;
+}
+
+function selectOption(index){
+  if(answered) return;
+  selectedOption = index;
+  document.querySelectorAll('.option').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === index);
+  });
+  const checkBtn = document.getElementById('checkBtn');
+  if(checkBtn) checkBtn.disabled = false;
+}
+
+function showRule(){
+  const task = tasks[currentTask];
+  alert('📘 Подсказка\n\n' + task.rule);
+}
+
+function checkAnswer(){
+  if(answered) return;
+  const task = tasks[currentTask];
+  const q = task.questions[currentQuestion];
+  let userAnswer = '';
+  let isCorrect = false;
+
+  if(task.type === 'case' || task.type === 'choice' || task.type === 'case2'){
+    if(selectedOption === null) return;
+    userAnswer = q.options[selectedOption];
+    isCorrect = normalize(userAnswer) === normalize(q.answer);
+  } else {
+    const input = document.getElementById('answerInput');
+    if(!input) return;
+    userAnswer = input.value;
+    if(!normalize(userAnswer)) return;
+    if(task.type === 'ending'){
+      const ua = normalize(userAnswer);
+      const ans = normalize(q.answer);
+      isCorrect = ua === ans || (ua.length > ans.length && ua.endsWith(ans));
+    } else {
+      isCorrect = normalize(userAnswer) === normalize(q.answer);
+    }
+  }
+
+  answered = true;
+  const feedback = document.getElementById('feedback');
+  const card = document.getElementById('questionCard');
+  const checkBtn = document.getElementById('checkBtn');
+  if(checkBtn) checkBtn.disabled = true;
+
+  if(task.type === 'case' || task.type === 'choice' || task.type === 'case2'){
+    document.querySelectorAll('.option').forEach((btn, i) => {
+      btn.disabled = true;
+      if(normalize(q.options[i]) === normalize(q.answer)) btn.classList.add('correct');
+      if(i === selectedOption && !isCorrect) btn.classList.add('wrong');
+    });
+  } else {
+    const input = document.getElementById('answerInput');
+    if(input){
+      input.disabled = true;
+      input.style.borderColor = isCorrect ? '#2ec4b6' : '#ef476f';
+    }
+  }
+
+  if(isCorrect){
+    score += 10;
+    taskCorrect++;
+    updateScore();
+    feedback.className = 'feedback show ok';
+    feedback.innerHTML = '✅ Верно! +10 очков';
+    playCorrect();
+  } else {
+    feedback.className = 'feedback show bad';
+    feedback.innerHTML = '❌ Пока неверно. Правильный ответ: <span class="correct-answer">' + q.answer + '</span>' + (q.explanation ? '<span style="display:block;margin-top:5px;font-weight:600">' + q.explanation + '</span>' : '');
+    playWrong();
+    if(card) card.classList.add('shake');
+    setTimeout(() => card && card.classList.remove('shake'), 400);
+  }
+
+  const controls = document.getElementById('controls');
+  const isLast = currentQuestion === task.questions.length - 1;
+  controls.innerHTML = `<button class="btn primary" onclick="nextQuestion()">${isLast ? '🏁 Завершить задание' : 'Далее →'}</button>`;
+}
+
+function nextQuestion(){
+  const task = tasks[currentTask];
+  if(currentQuestion < task.questions.length - 1){
+    currentQuestion++;
+    answered = false;
+    selectedOption = null;
+    renderQuestion();
+  } else {
+    showTaskResult();
+  }
+}
+
+function showTaskResult(){
+  const task = tasks[currentTask];
+  const percent = Math.round((taskCorrect / task.questions.length) * 100);
+  const stars = starsFor(taskCorrect);
+  const isLastTask = currentTask === tasks.length - 1;
+
+  if(taskCorrect >= 9){
+    confetti();
+    playTaskComplete();
+  } else {
+    playTaskComplete();
+  }
+
+  app.innerHTML = `
+    <section class="game-shell result-card">
+      <div class="result-emoji">${taskCorrect >= 12 ? '🏆' : taskCorrect >= 9 ? '🌟' : '💪'}</div>
+      <h2>${taskCorrect >= 12 ? 'Отлично!' : taskCorrect >= 9 ? 'Хороший результат!' : 'Есть над чем поработать'}</h2>
+      <p>Задание «${task.title}» завершено.</p>
+      <div class="big-stars">${stars}</div>
+      <div class="mini-stats">
+        <div class="mini-stat">✅ Правильно: ${taskCorrect} из ${task.questions.length}</div>
+        <div class="mini-stat">📊 Точность: ${percent}%</div>
+        <div class="mini-stat">⭐ Очки: ${score}</div>
+      </div>
+      <div class="result-actions">
+        ${isLastTask
+          ? `<button class="btn primary" onclick="showFinal()">🏁 Итоги тренажёра</button>`
+          : `<button class="btn primary" onclick="startTask(${currentTask + 1})">Следующее задание →</button>`}
+        <button class="btn secondary" onclick="startTask(${currentTask})">Пройти заново</button>
+        <button class="btn secondary" onclick="renderHome()">К карте заданий</button>
+      </div>
+    </section>
+  `;
+}
+
+function showFinal(){
+  const maxScore = tasks.length * 15 * 10;
+  const percent = Math.round((score / maxScore) * 100);
+  let medal = '🥉';
+  let title = 'Хорошая работа!';
+  if(percent >= 90){ medal = '🥇'; title = 'Блестяще!'; }
+  else if(percent >= 70){ medal = '🥈'; title = 'Отличный результат!'; }
+  else if(percent >= 50){ medal = '🥉'; title = 'Неплохо!'; }
+  else { medal = '💪'; title = 'Продолжай тренироваться!'; }
+
+  playFinal();
+  confetti();
+
+  app.innerHTML = `
+    <section class="game-shell result-card">
+      <div class="result-emoji">${medal}</div>
+      <h2>${title}</h2>
+      <p>Ты прошёл все 6 заданий тренажёра.</p>
+      <div class="big-stars">${percent >= 90 ? '★★★' : percent >= 70 ? '★★☆' : percent >= 50 ? '★☆☆' : '☆☆☆'}</div>
+      <div class="mini-stats">
+        <div class="mini-stat">⭐ Очки: ${score} из ${maxScore}</div>
+        <div class="mini-stat">📊 Точность: ${percent}%</div>
+        <div class="mini-stat">📚 Заданий: 6</div>
+        <div class="mini-stat">✍️ Пунктов: 90</div>
+      </div>
+      <div class="result-actions">
+        <button class="btn primary" onclick="startTask(0, true)">🚀 Пройти ещё раз</button>
+        <button class="btn secondary" onclick="renderHome()">К карте заданий</button>
+      </div>
+    </section>
+  `;
+}
+
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? '🔊' : '🔇';
+  soundBtn.title = soundOn ? 'Выключить звук' : 'Включить звук';
+  if(soundOn) playCorrect();
+});
+
+renderHome();
+</script>
+</body>
+</html>
